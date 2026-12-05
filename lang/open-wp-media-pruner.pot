@@ -1,0 +1,203 @@
+# Copyright (C) 2026 Mike Moisio
+# This file is distributed under the GPL-3.0-or-later.
+msgid ""
+msgstr ""
+"Content-Transfer-Encoding: 8bit\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"MIME-Version: 1.0\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"POT-Creation-Date: 2026-12-05T23:23:59+00:00\n"
+"Project-Id-Version: Open WordPress Media Pruner 1.0.1\n"
+"Report-Msgid-Bugs-To: https://wpgod.com/wordpress-plugins/open-wp-media-pruner/\n"
+"X-Domain: open-wp-media-pruner\n"
+"X-Generator: WP-CLI 3.0.1\n"
+
+#. Plugin Name of the plugin
+#: open-wp-media-pruner.php:3
+msgid "Open WordPress Media Pruner"
+msgstr ""
+
+#. Plugin URI of the plugin
+#: open-wp-media-pruner.php:4
+msgid "https://wpgod.com/wordpress-plugins/open-wp-media-pruner/"
+msgstr ""
+
+#. Description of the plugin
+#: open-wp-media-pruner.php:5
+msgid "A lightweight, free and open-source cleaner for unused WordPress Media Library files."
+msgstr ""
+
+#. Author of the plugin
+#: open-wp-media-pruner.php:9
+msgid "Mike Moisio"
+msgstr ""
+
+#. Author URI of the plugin
+#: open-wp-media-pruner.php:10
+msgid "https://mikemoisio.com"
+msgstr ""
+
+#: modules/open-wp-media-pruner-guard.php:62
+msgid "The database could not lock the cleaning job."
+msgstr ""
+
+#: modules/open-wp-media-pruner-guard.php:71
+msgid "The database could not start the reference check."
+msgstr ""
+
+#: modules/open-wp-media-pruner-guard.php:92
+msgid "Site data changed during the scan. Run cleaning again when the site is quiet."
+msgstr ""
+
+#. translators: %s is the WordPress hook and, when available, the field name.
+#: modules/open-wp-media-pruner-guard.php:96
+#, php-format
+msgid "Site data changed during the scan (%s). Run cleaning again when the site is quiet."
+msgstr ""
+
+#: modules/open-wp-media-pruner-guard.php:98
+msgid "The database could not verify the scan guard. Run cleaning again."
+msgstr ""
+
+#: modules/open-wp-media-pruner-job.php:21
+#: modules/open-wp-media-pruner-job.php:163
+msgid "The worker stopped before recording completion."
+msgstr ""
+
+#: modules/open-wp-media-pruner-job.php:75
+msgid "The uploads directory could not be located."
+msgstr ""
+
+#. translators: %d is a Media Library attachment ID.
+#: modules/open-wp-media-pruner-job.php:131
+#, php-format
+msgid "The directory for attachment %d is read-only."
+msgstr ""
+
+#. translators: %d is a Media Library attachment ID.
+#: modules/open-wp-media-pruner-job.php:136
+#, php-format
+msgid "WordPress could not delete attachment %d."
+msgstr ""
+
+#. translators: %d is a Media Library attachment ID.
+#: modules/open-wp-media-pruner-job.php:143
+#, php-format
+msgid "A file for attachment %d remains on disk."
+msgstr ""
+
+#: modules/open-wp-media-pruner-guard.php:88
+#: modules/open-wp-media-pruner-job.php:151
+#: modules/open-wp-media-pruner-settings.php:76
+msgid "The database no longer holds the cleaning lock."
+msgstr ""
+
+#: modules/open-wp-media-pruner-job.php:155
+msgid "The cleaning result could not be saved."
+msgstr ""
+
+#: modules/open-wp-media-pruner-references.php:97
+#: modules/open-wp-media-pruner-references.php:137
+msgid "A stored reference is too deeply nested to check."
+msgstr ""
+
+#: modules/open-wp-media-pruner-references.php:125
+msgid "A serialized reference could not be read."
+msgstr ""
+
+#: modules/open-wp-media-pruner-references.php:163
+msgid "A block has unreadable media attributes."
+msgstr ""
+
+#: modules/open-wp-media-pruner-references.php:203
+msgid "A reference search could not finish."
+msgstr ""
+
+#: modules/open-wp-media-pruner-scan.php:28
+msgid "A database table could not be read."
+msgstr ""
+
+#: modules/open-wp-media-pruner-scan.php:57
+msgid "An attachment has conflicting file records."
+msgstr ""
+
+#: modules/open-wp-media-pruner-schedule.php:18
+msgid "Daily"
+msgstr ""
+
+#: modules/open-wp-media-pruner-schedule.php:19
+msgid "Weekly"
+msgstr ""
+
+#: modules/open-wp-media-pruner-schedule.php:20
+msgid "Monthly (recommended)"
+msgstr ""
+
+#: modules/open-wp-media-pruner-settings.php:22
+msgid "Access denied."
+msgstr ""
+
+#: modules/open-wp-media-pruner-settings.php:62
+msgid "Last run:"
+msgstr ""
+
+#. translators: 1: local date and time, 2: seconds, 3: items checked, 4: items removed.
+#: modules/open-wp-media-pruner-settings.php:66
+#, php-format
+msgid "%1$s · %2$s s · %3$s items checked · %4$s removed"
+msgstr ""
+
+#: modules/open-wp-media-pruner-settings.php:71
+msgid "Never."
+msgstr ""
+
+#: modules/open-wp-media-pruner-settings.php:78
+msgid "A cleaning job is already running."
+msgstr ""
+
+#: modules/open-wp-media-pruner-settings.php:76
+#: modules/open-wp-media-pruner-settings.php:80
+msgid "Media cleaning failed."
+msgstr ""
+
+#: modules/open-wp-media-pruner-settings.php:82
+msgid "Media cleaning complete."
+msgstr ""
+
+#: modules/open-wp-media-pruner-settings.php:84
+msgid "Cleaning permanently deletes unreferenced Media Library items and their files, including files linked only from other sites, emails, or apps. Keep a backup of your database and uploads."
+msgstr ""
+
+#: modules/open-wp-media-pruner-settings.php:85
+msgid "Items uploaded or accessed locally in the past 90 days are kept."
+msgstr ""
+
+#: modules/open-wp-media-pruner-settings.php:88
+msgid "Prune Media Now"
+msgstr ""
+
+#: modules/open-wp-media-pruner-settings.php:90
+msgid "Schedule Prune"
+msgstr ""
+
+#: modules/open-wp-media-pruner-settings.php:92
+msgid "The schedule could not be saved."
+msgstr ""
+
+#: modules/open-wp-media-pruner-settings.php:94
+msgid "Schedule saved."
+msgstr ""
+
+#: modules/open-wp-media-pruner-settings.php:99
+msgid "Run cleaning automatically."
+msgstr ""
+
+#: modules/open-wp-media-pruner-settings.php:100
+msgid "Frequency"
+msgstr ""
+
+#: modules/open-wp-media-pruner-settings.php:106
+msgid "Save"
+msgstr ""
