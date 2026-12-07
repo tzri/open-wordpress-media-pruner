@@ -11,7 +11,12 @@ final class Settings {
 
 	public static function register(): void {
 		add_action( 'admin_menu', static function () {
-			add_options_page( 'Open WordPress Media Pruner', 'Open WordPress Media Pruner', self::CAPABILITY, self::SLUG, array( self::class, 'page' ) );
+			$page = add_options_page( 'Open WordPress Media Pruner', 'Open WordPress Media Pruner', self::CAPABILITY, self::SLUG, array( self::class, 'page' ) );
+			add_action( 'load-' . $page, static function () {
+				$base = plugins_url( 'assets/', dirname( __DIR__ ) . '/open-wp-media-pruner.php' );
+				wp_enqueue_style( self::SLUG, $base . 'settings.css', array( 'dashicons' ), '1.0.2' );
+				wp_enqueue_script( self::SLUG, $base . 'settings.js', array(), '1.0.2', true );
+			} );
 		} );
 		add_action( 'admin_post_' . self::RUN, array( self::class, 'prune' ) );
 		add_action( 'admin_post_' . self::SAVE, array( self::class, 'save' ) );
@@ -24,21 +29,32 @@ final class Settings {
 		check_admin_referer( $action );
 	}
 
-	private static function redirect( string $notice ): void {
-		wp_safe_redirect( add_query_arg( array( 'page' => self::SLUG, 'pruner_notice' => $notice ), admin_url( 'options-general.php' ) ) );
+	private static function redirect( string $state, string $detail = '' ): void {
+		$token = wp_generate_uuid4();
+		set_transient( 'owmp_notice_' . get_current_user_id() . '_' . $token, array( 'state' => $state, 'detail' => $detail ), 5 * MINUTE_IN_SECONDS );
+		wp_safe_redirect( add_query_arg( array( 'page' => self::SLUG, 'pruner_notice' => $token ), admin_url( 'options-general.php' ) ) );
 		exit;
+	}
+
+	private static function take_notice(): array {
+		$token = $_GET['pruner_notice'] ?? '';
+		if ( ! is_string( $token ) || ! wp_is_uuid( $token, 4 ) ) {
+			return array();
+		}
+		$key = 'owmp_notice_' . get_current_user_id() . '_' . $token;
+		$notice = get_transient( $key );
+		return is_array( $notice ) && delete_transient( $key ) ? $notice : array();
 	}
 
 	public static function prune(): void {
 		self::authorize( self::RUN );
 		$result = run_prune();
-		self::redirect( empty( $result['lock_lost'] ) ? $result['state'] : 'lock-lost' );
+		self::redirect( $result['state'], $result['detail'] );
 	}
 
 	public static function save(): void {
 		self::authorize( self::SAVE );
-		$frequency = isset( $_POST['frequency'] ) && is_string( $_POST['frequency'] ) ? sanitize_key( wp_unslash( $_POST['frequency'] ) ) : '';
-		$saved = Schedule::save( isset( $_POST['enabled'] ), $frequency );
+		$saved = Schedule::save( isset( $_POST['enabled'] ) );
 		self::redirect( $saved ? 'saved' : 'schedule-error' );
 	}
 
@@ -54,7 +70,8 @@ final class Settings {
 		require_once __DIR__ . '/open-wp-media-pruner-job.php';
 		$last = Job::last_run();
 		$settings = Schedule::settings();
-		$notice = isset( $_GET['pruner_notice'] ) && is_string( $_GET['pruner_notice'] ) ? sanitize_key( wp_unslash( $_GET['pruner_notice'] ) ) : '';
+		$notice = self::take_notice();
+		$state = $notice['state'] ?? '';
 		$schedule_ok = Schedule::ensure_event();
 		?>
 		<div class="wrap">
@@ -72,37 +89,36 @@ final class Settings {
 				}
 				?>
 			</p>
-			<?php if ( 'lock-lost' === $notice ) : ?>
-				<p role="alert"><strong style="color:#900"><?php esc_html_e( 'Media cleaning failed.', 'open-wp-media-pruner' ); ?></strong> <?php esc_html_e( 'The database no longer holds the cleaning lock.', 'open-wp-media-pruner' ); ?></p>
-			<?php elseif ( 'busy' === $notice || 'running' === ( $last['state'] ?? '' ) ) : ?>
+			<?php if ( 'busy' === $state ) : ?>
 				<p role="status"><?php esc_html_e( 'A cleaning job is already running.', 'open-wp-media-pruner' ); ?></p>
-			<?php elseif ( 'failed' === ( $last['state'] ?? '' ) || 'failed' === $notice ) : ?>
-				<p role="alert"><strong style="color:#900"><?php esc_html_e( 'Media cleaning failed.', 'open-wp-media-pruner' ); ?></strong> <?php echo esc_html( $last['detail'] ?? '' ); ?></p>
-			<?php elseif ( 'complete' === ( $last['state'] ?? '' ) ) : ?>
+			<?php elseif ( 'complete' === $state ) : ?>
 				<p role="status"><strong style="color:#16703a"><?php esc_html_e( 'Media cleaning complete.', 'open-wp-media-pruner' ); ?></strong></p>
+			<?php elseif ( 'failed' === $state || 'failed' === ( $last['state'] ?? '' ) ) : ?>
+				<p role="alert"><strong style="color:#900"><?php esc_html_e( 'Media cleaning failed.', 'open-wp-media-pruner' ); ?></strong> <?php echo esc_html( 'failed' === $state ? $notice['detail'] : $last['detail'] ); ?></p>
 			<?php endif; ?>
-			<p><?php esc_html_e( 'Cleaning permanently deletes unreferenced Media Library items and their files, including files linked only from other sites, emails, or apps. Keep a backup of your database and uploads.', 'open-wp-media-pruner' ); ?></p>
-			<p><?php esc_html_e( 'Items uploaded or accessed locally in the past 90 days are kept.', 'open-wp-media-pruner' ); ?></p>
 			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 				<?php self::form_fields( self::RUN ); ?>
-				<?php submit_button( __( 'Prune Media Now', 'open-wp-media-pruner' ) ); ?>
+				<div class="owmp-actions">
+					<?php submit_button( __( 'Prune Media Now', 'open-wp-media-pruner' ), 'primary', 'owmp-run', false ); ?>
+					<details class="owmp-info">
+						<summary aria-describedby="owmp-cleaning-info"><span class="dashicons dashicons-info" aria-hidden="true"></span> <?php esc_html_e( 'Info', 'open-wp-media-pruner' ); ?></summary>
+						<div id="owmp-cleaning-info" role="tooltip">
+							<p><?php esc_html_e( 'Cleaning permanently deletes unreferenced Media Library items and their files, including files linked only from other sites, emails, or apps. Keep a backup of your database and uploads.', 'open-wp-media-pruner' ); ?></p>
+							<p><?php esc_html_e( 'Items uploaded or accessed locally in the past 90 days are kept.', 'open-wp-media-pruner' ); ?></p>
+						</div>
+					</details>
+				</div>
 			</form>
 			<h2><?php esc_html_e( 'Schedule Prune', 'open-wp-media-pruner' ); ?></h2>
-			<?php if ( ! $schedule_ok || 'schedule-error' === $notice ) : ?>
+			<?php if ( ! $schedule_ok || 'schedule-error' === $state ) : ?>
 				<p role="alert"><strong style="color:#900"><?php esc_html_e( 'The schedule could not be saved.', 'open-wp-media-pruner' ); ?></strong></p>
-			<?php elseif ( 'saved' === $notice ) : ?>
-				<p role="status"><?php esc_html_e( 'Schedule saved.', 'open-wp-media-pruner' ); ?></p>
+			<?php elseif ( 'saved' === $state ) : ?>
+				<div class="notice notice-success inline" role="status"><p><?php esc_html_e( 'Schedule saved.', 'open-wp-media-pruner' ); ?></p></div>
 			<?php endif; ?>
 			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 				<?php self::form_fields( self::SAVE ); ?>
 				<p><label><input type="checkbox" name="enabled" value="1" <?php checked( $settings['enabled'] ); ?>>
-					<?php esc_html_e( 'Run cleaning automatically.', 'open-wp-media-pruner' ); ?></label></p>
-				<label for="owmp-frequency" class="screen-reader-text"><?php esc_html_e( 'Frequency', 'open-wp-media-pruner' ); ?></label>
-				<select id="owmp-frequency" name="frequency">
-					<?php foreach ( Schedule::frequencies() as $value => $label ) : ?>
-						<option value="<?php echo esc_attr( $value ); ?>" <?php selected( $value, $settings['frequency'] ); ?>><?php echo esc_html( $label ); ?></option>
-					<?php endforeach; ?>
-				</select>
+					<?php esc_html_e( 'Enable automatic monthly cleaning.', 'open-wp-media-pruner' ); ?></label></p>
 				<?php submit_button( __( 'Save', 'open-wp-media-pruner' ), 'secondary', 'submit', false ); ?>
 			</form>
 		</div>

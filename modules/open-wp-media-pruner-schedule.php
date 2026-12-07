@@ -13,20 +13,9 @@ final class Schedule {
 		return wp_parse_args( get_option( self::OPTION, array() ), self::DEFAULTS );
 	}
 
-	public static function frequencies(): array {
-		return array(
-			'daily'   => __( 'Daily', 'open-wp-media-pruner' ),
-			'weekly'  => __( 'Weekly', 'open-wp-media-pruner' ),
-			'monthly' => __( 'Monthly (recommended)', 'open-wp-media-pruner' ),
-		);
-	}
-
-	public static function save( bool $enabled, string $frequency ): bool {
-		if ( ! isset( self::frequencies()[ $frequency ] ) ) {
-			return false;
-		}
+	public static function save( bool $enabled ): bool {
 		$old = self::settings();
-		$new = array( 'enabled' => $enabled, 'frequency' => $frequency );
+		$new = array( 'enabled' => $enabled, 'frequency' => 'monthly' );
 		if ( $old !== $new && ! update_option( self::OPTION, $new, false ) && self::settings() !== $new ) {
 			return false;
 		}
@@ -37,9 +26,11 @@ final class Schedule {
 				return false;
 			}
 		}
-		if ( ! self::ensure_event() ) {
+		if ( $enabled && ! self::schedule_monthly() ) {
 			update_option( self::OPTION, $old, false );
-			self::ensure_event();
+			if ( $old['enabled'] ) {
+				self::schedule_monthly();
+			}
 			return false;
 		}
 		return true;
@@ -47,22 +38,29 @@ final class Schedule {
 
 	public static function ensure_event(): bool {
 		$settings = self::settings();
-		if ( ! $settings['enabled'] || wp_next_scheduled( self::HOOK ) ) {
+		if ( 'monthly' !== $settings['frequency'] ) {
+			return self::save( (bool) $settings['enabled'] );
+		}
+		return ! $settings['enabled'] || self::schedule_monthly();
+	}
+
+	private static function schedule_monthly(): bool {
+		if ( wp_next_scheduled( self::HOOK ) ) {
 			return true;
 		}
-		$next = array( 'daily' => 'tomorrow', 'weekly' => 'next Monday', 'monthly' => 'first day of next month' );
-		if ( ! isset( $next[ $settings['frequency'] ] ) ) {
-			return false;
-		}
-		$due = current_datetime()->modify( $next[ $settings['frequency'] ] )->setTime( self::LOCAL_HOUR, 0 );
+		$due = current_datetime()->modify( 'first day of next month' )->setTime( self::LOCAL_HOUR, 0 );
 		return true === wp_schedule_single_event( $due->getTimestamp(), self::HOOK, array(), true );
 	}
 
 	public static function run(): void {
-		if ( self::settings()['enabled'] ) {
+		$settings = self::settings();
+		if ( $settings['enabled'] ) {
 			// WordPress has consumed the current event. Arm its successor even if cleaning fails.
 			self::ensure_event();
-			run_prune();
+			// A dispatched legacy daily or weekly event only migrates the schedule.
+			if ( 'monthly' === $settings['frequency'] ) {
+				run_prune();
+			}
 		}
 	}
 

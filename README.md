@@ -34,7 +34,7 @@ Saved data provides evidence of use. Media chosen at runtime by custom PHP, a th
 
 ## Schedule
 
-Automatic cleaning starts disabled. Enable **Run cleaning automatically**, choose a frequency and save. Jobs are due at 03:00 in the site's timezone, daily, on Mondays, or on the first of each month. Monthly is the default selection. WP-Cron runs a due job when WordPress processes cron events, so low-traffic sites can run later. Disabling the schedule or deactivating the plugin clears its event. [WordPress cron timing](https://developer.wordpress.org/reference/functions/wp_schedule_single_event/)
+Automatic cleaning starts disabled. Select **Enable automatic monthly cleaning.** and save. Jobs are due at 03:00 on the first day of each month in the site's timezone. Existing daily and weekly schedules switch to monthly on upgrade. WP-Cron runs a due job when WordPress processes cron events, so low-traffic sites can run later. Disabling the schedule or deactivating the plugin clears its event. [WordPress cron timing](https://developer.wordpress.org/reference/functions/wp_schedule_single_event/)
 
 ## WP-CLI
 
@@ -69,7 +69,7 @@ add_filter( 'open_wp_media_pruner_keep_attachment', static function ( bool $keep
 
 The cleaner builds an in-memory lookup of attachment names and paths, then reads each reference source in primary-key order in batches. The lookup grows with the library. Each run uses one PHP process. WP-CLI is the suitable entry point for a library that exceeds the host's web request limits.
 
-A site-scoped database lock coordinates manual, CLI and cron runs. If a monitored write occurs during cleaning, the report identifies the first WordPress hook that fired and, when available, the field name. Retry after the edit or background job finishes. WordPress editor lock refreshes can run during cleaning. Direct database writes and external services can bypass WordPress hooks. The plugin creates no database tables and loads the scanner only when cleaning runs.
+A site-scoped database lock coordinates manual, CLI and cron runs. WordPress content and metadata writes can invalidate a scan. If the job reports a change, retry during a quiet period. Direct database writes and external services can bypass WordPress hooks. The plugin creates no database tables and loads the scanner only when cleaning runs.
 
 The development checkout contains the feature and benefit inventory in `docs/feature-material.md`. Its integration suite uses a disposable WordPress site. Activate the plugin, define `OPEN_WP_MEDIA_PRUNER_TESTS` as `true` in that site's configuration and run `wp eval-file tests/integration.php`. Activate WooCommerce to exercise its product and order APIs as well.
 

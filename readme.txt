@@ -1,10 +1,10 @@
 === Open WordPress Media Pruner ===
 Contributors: tzri
-Tags: media library, cleanup, unused media, attachments
+Tags: media library, cleanup, unused media, attachments, woocommerce
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.0.1
+Stable tag: 1.0.2
 License: GPL-3.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -14,7 +14,7 @@ A lightweight, free and open-source media cleaner with WooCommerce support, sche
 
 Open WordPress Media Pruner checks the Media Library against references saved in WordPress content, metadata, widgets, builder data and theme settings. It recognizes WooCommerce product and variation images, galleries, downloads and order metadata.
 
-Use Settings → Open WordPress Media Pruner to clean immediately or schedule a daily, weekly or monthly run. The same page records the latest execution time, duration and item counts.
+Use Settings → Open WordPress Media Pruner to clean immediately or enable automatic monthly cleaning. The same page records the latest execution time, duration and item counts.
 
 Deletion is permanent. Keep a database and uploads backup. A file linked only from another website, email or app can be deleted. Custom code or storage that supplies media dynamically can register references through the plugin's integration hooks.
 
@@ -42,12 +42,16 @@ A reference to a registered thumbnail protects the original and its other sizes.
 
 = When will my scheduled job run? =
 
-The target time is 03:00 local site time. Weekly runs are due on Monday and monthly runs on the first. Actual execution follows the site's WP-Cron configuration and traffic.
+Monthly runs are due at 03:00 on the first day of each month in the site's timezone. Actual execution follows the site's WP-Cron configuration and traffic.
 
 == Changelog ==
 
+= 1.0.2 =
+* Simplified scheduling to a monthly checkbox. Existing daily and weekly schedules switch to monthly and keep their enabled setting.
+* Manual cleaning status appears once after the run. The Info control beside Prune Media Now contains the deletion and backup guidance.
+
 = 1.0.1 =
-* Allow routine editor lock refreshes during cleaning. When a monitored write interrupts a scan, report which WordPress hook fired. Report a lost database lock separately.
+* Fixed a cleaning failure when Open WP Cache records a cache clear. Cleaning now includes changes made while saving the initial run status and reports a separate error if the database lock is lost.
 
 = 1.0.0 =
 * Initial release with reference scanning, WooCommerce support, manual and scheduled cleaning, run history, integration hooks and WP-CLI.

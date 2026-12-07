@@ -3,7 +3,7 @@
  * Plugin Name: Open WordPress Media Pruner
  * Plugin URI: https://wpgod.com/wordpress-plugins/open-wp-media-pruner/
  * Description: A lightweight, free and open-source cleaner for unused WordPress Media Library files.
- * Version: 1.0.1
+ * Version: 1.0.2
  * Requires at least: 6.2
  * Requires PHP: 7.4
  * Author: Mike Moisio
@@ -32,6 +32,9 @@ function run_prune( bool $preview = false, ?callable $on_candidate = null ): arr
 }
 
 add_action( Schedule::HOOK, array( Schedule::class, 'run' ) );
+if ( is_admin() || wp_doing_cron() ) {
+	add_action( 'init', array( Schedule::class, 'ensure_event' ) );
+}
 register_activation_hook( __FILE__, array( Schedule::class, 'activate' ) );
 register_deactivation_hook( __FILE__, array( Schedule::class, 'deactivate' ) );
 

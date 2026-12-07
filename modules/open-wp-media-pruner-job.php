@@ -37,12 +37,13 @@ final class Job {
 				$this->report['state'] = 'busy';
 				return $this->report;
 			}
-			Guard::arm();
 			if ( ! $preview ) {
 				$this->recording = true;
 				register_shutdown_function( array( $this, 'interrupted' ) );
 				$this->save();
 			}
+			// Option hooks can write site data while saving history. Scan their committed changes too.
+			Guard::arm();
 			$this->clean( $preview, $on_candidate );
 			$this->report['state'] = 'complete';
 		} catch ( \Throwable $error ) {
@@ -147,7 +148,6 @@ final class Job {
 
 	private function save(): void {
 		if ( ! Guard::owns_lock() ) {
-			$this->report['lock_lost'] = true;
 			throw new \RuntimeException( __( 'The database no longer holds the cleaning lock.', 'open-wp-media-pruner' ) );
 		}
 		$this->report['seconds'] = microtime( true ) - $this->started;

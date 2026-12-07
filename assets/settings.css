@@ -1,0 +1,61 @@
+.owmp-actions {
+	position: relative;
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 0 12px;
+}
+
+.owmp-info summary {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	min-height: 36px;
+	padding: 0 4px;
+	color: #50575e;
+	cursor: pointer;
+	list-style: none;
+}
+
+.owmp-info summary::-webkit-details-marker {
+	display: none;
+}
+
+.owmp-info summary:hover,
+.owmp-info[open] summary {
+	color: var(--wp-admin-theme-color, #2271b1);
+}
+
+.owmp-info summary:focus-visible {
+	outline: 2px solid currentColor;
+	outline-offset: 2px;
+}
+
+.owmp-info [role="tooltip"] {
+	position: absolute;
+	z-index: 1;
+	inset-inline-start: 0;
+	top: 100%;
+	box-sizing: border-box;
+	width: min(24rem, 100%);
+	padding: 12px 16px;
+	border: 1px solid #c3c4c7;
+	border-radius: 4px;
+	color: #1d2327;
+	background: #fff;
+	box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+}
+
+.owmp-info p {
+	margin: 0;
+}
+
+.owmp-info p + p {
+	margin-top: 8px;
+}
+
+@media (max-width: 782px) {
+	.owmp-info summary {
+		min-height: 44px;
+	}
+}
